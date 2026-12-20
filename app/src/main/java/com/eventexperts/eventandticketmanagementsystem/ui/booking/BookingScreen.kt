@@ -156,40 +156,52 @@ fun BookingScreen(
             Text("Select Ticket Type:", style = MaterialTheme.typography.labelLarge)
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (uiState.ticketTypes.isEmpty()) {
-                Text(text = "General Admission ($${String.format(Locale.US, "%.2f", event.basePrice / 100.0)})", style = MaterialTheme.typography.bodyMedium)
+            val displayTypes = if (uiState.ticketTypes.isEmpty()) {
+                listOf(
+                    com.eventexperts.eventandticketmanagementsystem.data.model.TicketType(
+                        typeId = "fallback_${event.eventId}",
+                        eventId = event.eventId,
+                        name = "General Admission",
+                        price = event.basePrice,
+                        quantityLimit = event.capacity,
+                        active = true
+                    )
+                )
             } else {
-                uiState.ticketTypes.forEach { type ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clickable { viewModel.onTicketTypeSelect(type) },
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (uiState.selectedTicketType?.typeId == type.typeId)
-                                MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surface
-                        )
+                uiState.ticketTypes
+            }
+
+            displayTypes.forEach { type ->
+                val isSelected = uiState.selectedTicketType?.typeId == type.typeId || (uiState.selectedTicketType == null && type == displayTypes.first())
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .clickable { viewModel.onTicketTypeSelect(type) },
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isSelected)
+                            MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surface
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = uiState.selectedTicketType?.typeId == type.typeId,
-                                onClick = { viewModel.onTicketTypeSelect(type) }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = type.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                Text(text = "Available: ${type.availableQuantity}", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Text(
-                                text = "$${String.format(Locale.US, "%.2f", type.price / 100.0)}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
+                        RadioButton(
+                            selected = isSelected,
+                            onClick = { viewModel.onTicketTypeSelect(type) }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = type.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text(text = "Available: ${type.availableQuantity}", style = MaterialTheme.typography.bodySmall)
                         }
+                        Text(
+                            text = "$${String.format(Locale.US, "%.2f", type.price / 100.0)}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

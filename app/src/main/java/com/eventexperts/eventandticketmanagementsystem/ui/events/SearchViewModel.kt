@@ -13,11 +13,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
+enum class EventSortOption(val label: String) {
+    DATE_EARLIEST("Date: Earliest"),
+    PRICE_LOW_HIGH("Price: Low to High"),
+    PRICE_HIGH_LOW("Price: High to Low")
+}
+
 data class SearchUiState(
     val query: String = "",
     val selectedCategory: Category? = null,
     val selectedCity: String? = null,
     val maxPriceDollars: Double = 200.0,
+    val sortOption: EventSortOption = EventSortOption.DATE_EARLIEST,
     val allEvents: List<Event> = emptyList(),
     val filteredEvents: List<Event> = emptyList(),
     val categories: List<Category> = emptyList(),
@@ -76,6 +83,11 @@ class SearchViewModel(
         applyFilters()
     }
 
+    fun onSortOptionSelect(sortOption: EventSortOption) {
+        _uiState.value = _uiState.value.copy(sortOption = sortOption)
+        applyFilters()
+    }
+
     private fun applyFilters() {
         val state = _uiState.value
         val queryLower = state.query.trim().lowercase()
@@ -95,7 +107,13 @@ class SearchViewModel(
             matchesQuery && matchesCategory && matchesCity && matchesPrice
         }
 
-        _uiState.value = state.copy(filteredEvents = filtered)
+        val sorted = when (state.sortOption) {
+            EventSortOption.DATE_EARLIEST -> filtered.sortedBy { it.startAt?.seconds ?: 0 }
+            EventSortOption.PRICE_LOW_HIGH -> filtered.sortedBy { it.basePrice }
+            EventSortOption.PRICE_HIGH_LOW -> filtered.sortedByDescending { it.basePrice }
+        }
+
+        _uiState.value = state.copy(filteredEvents = sorted)
     }
 
     companion object {

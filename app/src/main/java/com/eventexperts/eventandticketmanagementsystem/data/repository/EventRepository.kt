@@ -3,6 +3,7 @@ package com.eventexperts.eventandticketmanagementsystem.data.repository
 import com.eventexperts.eventandticketmanagementsystem.data.model.Category
 import com.eventexperts.eventandticketmanagementsystem.data.model.Event
 import com.eventexperts.eventandticketmanagementsystem.data.model.EventStatus
+import com.eventexperts.eventandticketmanagementsystem.data.model.TicketType
 import com.eventexperts.eventandticketmanagementsystem.data.model.User
 import com.eventexperts.eventandticketmanagementsystem.data.model.Venue
 import com.eventexperts.eventandticketmanagementsystem.util.Result
@@ -165,6 +166,20 @@ class EventRepository(
                     }
                 }
             }.await()
+
+            val ticketTypesSnapshot = firestore.collection("ticketTypes").whereEqualTo("eventId", eventRef.id).get().await()
+            if (ticketTypesSnapshot.isEmpty) {
+                val defaultTypeRef = firestore.collection("ticketTypes").document()
+                val defaultTicketType = TicketType(
+                    typeId = defaultTypeRef.id,
+                    eventId = eventRef.id,
+                    name = "General Admission",
+                    price = basePrice,
+                    quantityLimit = capacity,
+                    active = true
+                )
+                defaultTypeRef.set(defaultTicketType).await()
+            }
 
             activityLogRepository.logAction(
                 user = user,

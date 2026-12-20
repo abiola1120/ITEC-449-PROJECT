@@ -12,9 +12,9 @@ class NotificationRepositoryTest {
     @Test
     fun unreadNotificationCount_correctlyCountsUnreadItems() {
         val notifications = listOf(
-            InAppNotification(id = "1", read = false),
-            InAppNotification(id = "2", read = true),
-            InAppNotification(id = "3", read = false)
+            InAppNotification(notificationId = "1", read = false),
+            InAppNotification(notificationId = "2", read = true),
+            InAppNotification(notificationId = "3", read = false)
         )
 
         val unreadCount = notifications.count { !it.read }
@@ -38,7 +38,7 @@ class NotificationRepositoryTest {
 
     @Test
     fun privateNotificationAccess_onlyOwnerCanRead() {
-        val notification = InAppNotification(id = "n1", userId = "user_X")
+        val notification = InAppNotification(notificationId = "n1", userId = "user_X")
         val currentUserId = "user_Y"
 
         val isOwner = notification.userId == currentUserId

@@ -24,6 +24,7 @@ sealed class AuthUiEvent {
 data class LoginUiState(
     val emailOrUsernameInput: String = "",
     val passwordInput: String = "",
+    val rememberMe: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
@@ -76,6 +77,10 @@ class AuthViewModel(
 
     fun onLoginPasswordChange(input: String) {
         _loginUiState.value = _loginUiState.value.copy(passwordInput = input, errorMessage = null)
+    }
+
+    fun onRememberMeChange(checked: Boolean) {
+        _loginUiState.value = _loginUiState.value.copy(rememberMe = checked)
     }
 
     fun login() {

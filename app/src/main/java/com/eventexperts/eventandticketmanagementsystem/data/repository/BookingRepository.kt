@@ -117,8 +117,21 @@ class BookingRepository(
                 }
 
                 val typeSnap = transaction.get(ticketTypeRef)
-                if (!typeSnap.exists()) throw IllegalStateException("Ticket type not found")
-                val ticketType = typeSnap.toObject(TicketType::class.java)!!
+                val ticketType = if (!typeSnap.exists()) {
+                    val newType = TicketType(
+                        typeId = ticketTypeId,
+                        eventId = eventId,
+                        name = "General Admission",
+                        price = event.basePrice,
+                        quantityLimit = event.capacity,
+                        active = true,
+                        soldCount = 0
+                    )
+                    transaction.set(ticketTypeRef, newType)
+                    newType
+                } else {
+                    typeSnap.toObject(TicketType::class.java)!!
+                }
 
                 if (!ticketType.active) throw IllegalStateException("Selected ticket type is inactive")
                 if (ticketType.soldCount + quantity > ticketType.quantityLimit) {

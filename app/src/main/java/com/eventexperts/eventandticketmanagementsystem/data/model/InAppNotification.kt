@@ -5,7 +5,7 @@ import com.google.firebase.firestore.DocumentId
 
 data class InAppNotification(
     @DocumentId
-    val id: String = "",
+    val notificationId: String = "",
     val userId: String = "",
     val type: String = "account", // "booking_confirmed", "booking_cancelled", "event_reminder", "event_updated", "event_cancelled"
     val title: String = "",

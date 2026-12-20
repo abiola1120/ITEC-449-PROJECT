@@ -33,6 +33,18 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import android.widget.MediaController
+import android.widget.VideoView
+import androidx.compose.ui.viewinterop.AndroidView
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material.icons.filled.PlayArrow
+import coil.compose.AsyncImage
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -87,6 +99,19 @@ fun SearchScreen(
         }
         Spacer(modifier = Modifier.height(12.dp))
 
+        Text("Sort By:", style = MaterialTheme.typography.labelLarge)
+        Spacer(modifier = Modifier.height(6.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(EventSortOption.entries) { option ->
+                FilterChip(
+                    selected = uiState.sortOption == option,
+                    onClick = { viewModel.onSortOptionSelect(option) },
+                    label = { Text(option.label) }
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "Max Price: $${uiState.maxPriceDollars.toInt()}",
@@ -116,8 +141,11 @@ fun SearchScreen(
                         title = event.title,
                         dateText = event.startAt?.toDate()?.toString() ?: "Upcoming",
                         venueName = "${event.venueName}, ${event.city}",
-                        priceText = if (event.basePrice == 0) "Free" else "$${String.format(Locale.US, "%.2f", event.basePrice / 100.0)}",
+                        priceText = if (event.basePrice == 0) "Free" else "From $${String.format(Locale.US, "%.2f", event.basePrice / 100.0)}",
                         seatsLeftText = "${event.seatsRemaining} seats left",
+                        imageUrl = event.imageUrls.firstOrNull(),
+                        categoryName = event.categoryName,
+                        startAt = event.startAt,
                         onClick = { onEventClick(event.eventId) }
                     )
                 }
@@ -186,6 +214,33 @@ fun EventDetailsScreen(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
+            val posterUrl = event.imageUrls.firstOrNull()
+            if (!posterUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = posterUrl,
+                    contentDescription = event.title,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (!event.videoUrl.isBlank()) {
+                Text(text = "Promo Video", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(8.dp))
+                EmbeddedVideoPlayer(
+                    videoUrl = event.videoUrl,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
             Text(
                 text = event.title,
                 style = MaterialTheme.typography.headlineSmall,
@@ -278,4 +333,21 @@ fun ReviewsScreen(eventId: String) {
     ) {
         Text("Ratings & Reviews for Event: $eventId")
     }
+}
+
+@Composable
+fun EmbeddedVideoPlayer(videoUrl: String, modifier: Modifier = Modifier) {
+    AndroidView(
+        factory = { ctx ->
+            VideoView(ctx).apply {
+                setVideoURI(Uri.parse(videoUrl))
+                setMediaController(MediaController(ctx))
+                requestFocus()
+                setOnPreparedListener { mp ->
+                    mp.start()
+                }
+            }
+        },
+        modifier = modifier
+    )
 }

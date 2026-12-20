@@ -41,7 +41,7 @@ data class EventEditUiState(
     val selectedVenue: Venue? = null,
     val capacityInput: String = "",
     val priceInput: String = "",
-    val status: EventStatus = EventStatus.DRAFT,
+    val status: EventStatus = EventStatus.PUBLISHED,
     val categories: List<Category> = emptyList(),
     val venues: List<Venue> = emptyList(),
     val isSaving: Boolean = false,
@@ -109,6 +109,11 @@ class OrganizerViewModel(
                 } catch (e: Exception) {
                     // handle error
                 }
+            } else {
+                _editState.value = EventEditUiState(
+                    categories = _editState.value.categories,
+                    venues = _editState.value.venues
+                )
             }
         }
     }

@@ -38,6 +38,10 @@ class HomeViewModel(
         }
     }
 
+    fun refresh() {
+        observeEvents()
+    }
+
     companion object {
         fun provideFactory(eventRepository: EventRepository): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {

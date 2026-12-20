@@ -69,7 +69,7 @@ class NotificationRepository(
         return try {
             val docRef = firestore.collection("notifications").document()
             val notification = InAppNotification(
-                id = docRef.id,
+                notificationId = docRef.id,
                 userId = userId,
                 type = type,
                 title = title,
@@ -107,7 +107,7 @@ class NotificationRepository(
             ticketHolderUserIds.forEach { targetUserId ->
                 val docRef = firestore.collection("notifications").document()
                 val notification = InAppNotification(
-                    id = docRef.id,
+                    notificationId = docRef.id,
                     userId = targetUserId,
                     type = type,
                     title = title,

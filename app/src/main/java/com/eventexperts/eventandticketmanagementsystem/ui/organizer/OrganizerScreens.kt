@@ -91,7 +91,10 @@ fun OrganizerDashboardScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = onCreateEventClick) {
+            FloatingActionButton(
+                onClick = onCreateEventClick,
+                modifier = Modifier.padding(bottom = 72.dp)
+            ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Create Event")
             }
         }

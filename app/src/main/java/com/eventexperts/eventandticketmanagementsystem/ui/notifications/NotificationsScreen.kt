@@ -84,12 +84,12 @@ fun NotificationCenterScreen(
             )
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(uiState.notifications, key = { it.id }) { item ->
+                items(uiState.notifications, key = { it.notificationId }) { item ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                viewModel.markAsRead(item.id)
+                                viewModel.markAsRead(item.notificationId)
                                 if (!item.eventId.isNullOrBlank()) {
                                     onNavigateToEvent(item.eventId)
                                 } else if (!item.bookingId.isNullOrBlank()) {

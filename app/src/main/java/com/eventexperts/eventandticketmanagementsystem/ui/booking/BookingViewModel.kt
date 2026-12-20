@@ -87,17 +87,35 @@ class BookingViewModel(
             } catch (e: Exception) {
                 null
             }
-            _bookingState.value = _bookingState.value.copy(event = event)
+
+            val defaultType = TicketType(
+                typeId = "default_$eventId",
+                eventId = eventId,
+                name = "General Admission",
+                price = event?.basePrice ?: 0,
+                quantityLimit = event?.capacity ?: 100,
+                active = true
+            )
+
+            _bookingState.value = _bookingState.value.copy(
+                event = event,
+                ticketTypes = listOf(defaultType),
+                selectedTicketType = defaultType,
+                isLoading = false
+            )
 
             ticketTypeRepository.observeTicketTypesForEvent(eventId)
-                .catch { _bookingState.value = _bookingState.value.copy(isLoading = false) }
+                .catch { }
                 .collect { types ->
-                    val activeTypes = types.filter { it.active }
+                    val activeTypes = if (types.isEmpty()) {
+                        listOf(defaultType)
+                    } else {
+                        types.filter { it.active }
+                    }
                     val selected = _bookingState.value.selectedTicketType ?: activeTypes.firstOrNull()
                     _bookingState.value = _bookingState.value.copy(
                         ticketTypes = activeTypes,
-                        selectedTicketType = selected,
-                        isLoading = false
+                        selectedTicketType = selected
                     )
                 }
         }
